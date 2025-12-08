@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>Geotracker - Mapa</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <!-- Flatpickr CSS y tema -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -71,6 +74,7 @@
   <div class="controls">
     <button id="refreshBtn">📍 Refrescar ubicación</button>
     <button id="loadGeofences">🗾 Cargar geocercas</button>
+    <button id="myLocationBtn">🧑‍💻 Mi ubicación actual</button>
     <label for="mapType">🗺️ Tipo de mapa:</label>
     <select id="mapType">
       <option value="normal">Normal</option>
@@ -79,6 +83,9 @@
     </select>
     <a href="/api/geofences/" target="_blank">🧭 API Geocercas</a>
     <a href="/admin/" target="_blank">⚙️ Admin</a>
+    <select id="deviceSelect"></select>
+    <input type="text" id="dateRangeInput" placeholder="Selecciona rango de fechas">
+    <button id="showTrackBtn">📈 Mostrar recorrido</button>
   </div>
 
   <div id="map"></div>
@@ -88,6 +95,9 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Flatpickr JS y español -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
   <script>
     // Capas de mapa disponibles
     const layers = {
@@ -110,7 +120,22 @@
 
     let lastMarker = null;
     let geofenceLayers = [];
-    
+    let myLocationMarker = null;
+    let trackLine = null;
+
+    // Inicializa flatpickr para rango de fechas
+    let selectedRange = [];
+    flatpickr("#dateRangeInput", {
+      mode: "range",
+      enableTime: true,
+      dateFormat: "Y-m-d\\TH:i:S",
+      locale: "es",
+      allowInput: true,
+      onChange: function(selectedDates) {
+        selectedRange = selectedDates;
+      }
+    });
+
     // Cambiar tipo de mapa
     document.getElementById('mapType').addEventListener('change', (e) => {
       const selected = e.target.value;
@@ -143,17 +168,81 @@
       }
       const loc = await res.json();
       if (lastMarker) map.removeLayer(lastMarker);
+
+      // Usa device_name directamente
+      let deviceName = loc.device_name || 'Dispositivo';
+
       lastMarker = L.marker([loc.latitude, loc.longitude]).addTo(map)
-        .bindPopup(`📍 ${loc.device || 'Dispositivo'}<br>Lat: ${loc.latitude}<br>Lon: ${loc.longitude}`)
+        .bindPopup(`📍 ${deviceName}<br>Lat: ${loc.latitude}<br>Lon: ${loc.longitude}`)
         .openPopup();
       map.setView([loc.latitude, loc.longitude], 15);
+    }
+
+    async function loadDevices() {
+      const res = await fetch('/api/devices/');
+      const devices = await res.json();
+      const select = document.getElementById('deviceSelect');
+      select.innerHTML = '';
+      devices.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.identifier;
+        opt.textContent = d.name + ' (' + d.identifier + ')';
+        select.appendChild(opt);
+      });
+    }
+
+    async function showTrack() {
+      const deviceId = document.getElementById('deviceSelect').value;
+      if (!deviceId || selectedRange.length !== 2) {
+        alert('Selecciona dispositivo y rango de fechas');
+        return;
+      }
+      // Convierte a ISO string
+      const startISO = selectedRange[0].toISOString();
+      const endISO = selectedRange[1].toISOString();
+      const url = `/api/device/track/?device_identifier=${encodeURIComponent(deviceId)}&start=${encodeURIComponent(startISO)}&end=${encodeURIComponent(endISO)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (trackLine) map.removeLayer(trackLine);
+      if (!data.track || data.track.length === 0) {
+        alert('No hay datos de recorrido en ese rango');
+        return;
+      }
+      const latlngs = data.track.map(p => [p.latitude, p.longitude]);
+      trackLine = L.polyline(latlngs, {color: 'red', weight: 4}).addTo(map);
+      map.fitBounds(trackLine.getBounds());
     }
 
     document.getElementById('refreshBtn').addEventListener('click', loadLastLocation);
     document.getElementById('loadGeofences').addEventListener('click', loadGeofences);
 
+    document.getElementById('myLocationBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        alert('Geolocalización no soportada por tu navegador');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          if (myLocationMarker) map.removeLayer(myLocationMarker);
+          myLocationMarker = L.marker([lat, lon], {icon: L.icon({iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png'})})
+            .addTo(map)
+            .bindPopup(`🧑‍💻 Mi ubicación<br>Lat: ${lat}<br>Lon: ${lon}`)
+            .openPopup();
+          map.setView([lat, lon], 16);
+        },
+        err => {
+          alert('No se pudo obtener tu ubicación: ' + err.message);
+        }
+      );
+    });
+
+    document.getElementById('showTrackBtn').addEventListener('click', showTrack);
+
     loadGeofences();
     loadLastLocation();
+    loadDevices();
   </script>
 </body>
 </html>

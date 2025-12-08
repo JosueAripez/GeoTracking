@@ -13,9 +13,15 @@ class GeofenceSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class LocationSerializer(serializers.ModelSerializer):
+    device_name = serializers.SerializerMethodField()
+
     class Meta:
         model = Location
-        fields = '__all__'
+        fields = '__all__'  # incluye todos los campos originales
+        extra_fields = ['device_name']
+
+    def get_device_name(self, obj):
+        return obj.device.name if obj.device else ''
 
 class AlertSerializer(serializers.ModelSerializer):
     class Meta:

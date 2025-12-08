@@ -16,6 +16,13 @@ class Geofence(models.Model):
     radius_m = models.FloatField(help_text="Radio en metros")
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def clean(self):
+        # Validación de rango de latitud y longitud
+        if not (-90 <= self.center_lat <= 90):
+            raise ValueError("Latitud fuera de rango")
+        if not (-180 <= self.center_lon <= 180):
+            raise ValueError("Longitud fuera de rango")
+
     def __str__(self):
         return f"{self.name} ({self.radius_m} m)"
 
