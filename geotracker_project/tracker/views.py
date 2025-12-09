@@ -10,6 +10,10 @@ from django.conf import settings
 import os, json
 from django.utils.dateparse import parse_datetime
 from django.utils import timezone
+from django.core.mail import send_mail
+from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 
 # Página principal (mapa)
 def index(request):
@@ -109,6 +113,21 @@ class LocationCreateView(APIView):
             msg = f"Ubicación fuera de geocercas: ({lat_f},{lon_f})"
             alert = Alert.objects.create(location=loc, geofence=None, message=msg)
             alerts_created.append(AlertSerializer(alert).data)
+        else:
+            # Si está dentro de alguna geocerca, verifica si hay configuración de alerta
+            for gf in geofences:
+                inside, _ = is_inside_geofence(lat_f, lon_f, gf)
+                if inside:
+                    key = (device.identifier, str(gf.id))
+                    email = ALERT_CONFIGS.get(key)
+                    if email:
+                        send_mail(
+                            subject="Alerta de Geocerca",
+                            message=f"El dispositivo {device.name} ({device.identifier}) entró en la geocerca '{gf.name}'.\nUbicación: {lat_f}, {lon_f}",
+                            from_email=settings.DEFAULT_FROM_EMAIL,
+                            recipient_list=[email],
+                            fail_silently=True,
+                        )
 
         try:
             export_dir = os.path.join(settings.BASE_DIR, 'exports')
@@ -229,3 +248,19 @@ class DeviceTrackView(APIView):
             for loc in locations
         ]
         return Response({'track': data})
+
+ALERT_CONFIGS = {}  # { (device_identifier, geofence_id): email }
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AlertConfigView(APIView):
+    """
+    POST: {device_identifier, geofence_id, email}
+    """
+    def post(self, request):
+        device_identifier = request.data.get('device_identifier')
+        geofence_id = request.data.get('geofence_id')
+        email = request.data.get('email')
+        if not device_identifier or not geofence_id or not email:
+            return Response({'error': 'Faltan datos'}, status=400)
+        ALERT_CONFIGS[(device_identifier, str(geofence_id))] = email
+        return Response({'ok': True})

@@ -19,50 +19,155 @@
       min-height: 100vh;
     }
     header {
-      background-color: #003e6a; /* azul oscuro */
-      color: white;
-      padding: 10px 20px;
-      text-align: center;
-      font-size: 1.5rem;
-      font-weight: bold;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-    .controls {
-      padding: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: center;
-      background-color: #5a82b1; /* azul más claro */
-    }
-    .controls button, .controls select, .controls a {
       background-color: #003e6a;
       color: white;
-      border: none;
-      padding: 8px 15px;
-      border-radius: 8px;
-      text-decoration: none;
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: 0.2s;
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
-    .controls button:hover, .controls select:hover, .controls a:hover {
+    .controls {
+      padding: 18px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      background-color: #eaf1fb;
+      border-bottom: 1px solid #d2dbe8;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      position: relative;
+      z-index: 10;
+    }
+    .menu-group {
+      position: relative;
+      display: inline-block;
+    }
+    .menu-btn {
+      background-color: #003e6a;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      outline: none;
+      margin-right: 6px;
+      min-width: 170px;
+      width: 100%;
+      max-width: 220px;
+      text-align: left;
+      display: block;
+    }
+    .menu-btn:hover, .menu-btn:focus {
       background-color: #00509e;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .submenu {
+      display: block;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      top: 110%;
+      min-width: 220px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.13);
+      padding: 12px 0;
+      z-index: 100;
+      border: 1px solid #b3c6e0;
+      transform: translateY(10px) scale(0.98);
+      transition: opacity 0.25s cubic-bezier(.4,0,.2,1), transform 0.25s cubic-bezier(.4,0,.2,1);
+      width: 260px;
+    }
+    .menu-group:hover .submenu,
+    .menu-group:focus-within .submenu {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      display: block;
+    }
+    .submenu button, .submenu select, .submenu a, .submenu input[type="text"], .submenu input[type="email"] {
+      display: block;
+      width: 92%;
+      margin: 10px auto;
+      background-color: #003e6a;
+      color: #fff;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      outline: none;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .submenu select, .submenu input[type="text"], .submenu input[type="email"] {
+      background-color: #fff;
+      color: #003e6a;
+      border: 1px solid #b3c6e0;
+      font-weight: 400;
+    }
+    .submenu button:hover, .submenu a:hover, .submenu select:hover, .submenu input[type="text"]:hover, .submenu input[type="email"]:hover,
+    .submenu button:focus, .submenu a:focus, .submenu select:focus, .submenu input[type="text"]:focus, .submenu input[type="email"]:focus {
+      background-color: #00509e;
+      color: #fff;
+      border-color: #00509e;
+    }
+    .submenu label {
+      display: block;
+      margin: 8px 0 2px 16px;
+      font-weight: 600;
+      color: #003e6a;
+      font-size: 0.97rem;
     }
     #map {
       flex-grow: 1;
       height: 80vh;
       width: 100%;
       z-index: 0;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
     }
     footer {
       background-color: #003e6a;
       color: white;
       text-align: center;
-      padding: 10px;
-      font-size: 0.9rem;
-      box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
+      padding: 12px;
+      font-size: 1rem;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.12);
+      border-radius: 0 0 16px 16px;
+      letter-spacing: 1px;
+    }
+    @media (max-width: 700px) {
+      .controls {
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 4px;
+      }
+      .menu-btn, .submenu {
+        min-width: 90vw;
+        max-width: 98vw;
+      }
+      .submenu {
+        left: 0;
+      }
+      header {
+        font-size: 1.2rem;
+        padding: 10px 8px;
+      }
+      #map {
+        height: 60vh;
+      }
     }
   </style>
 </head>
@@ -72,20 +177,48 @@
   </header>
 
   <div class="controls">
-    <button id="refreshBtn">📍 Refrescar ubicación</button>
-    <button id="loadGeofences">🗾 Cargar geocercas</button>
-    <button id="myLocationBtn">🧑‍💻 Mi ubicación actual</button>
-    <label for="mapType">🗺️ Tipo de mapa:</label>
-    <select id="mapType">
-      <option value="normal">Normal</option>
-      <option value="terrain">Relieve</option>
-      <option value="satellite">Satélite</option>
-    </select>
-    <a href="/api/geofences/" target="_blank">🧭 API Geocercas</a>
-    <a href="/admin/" target="_blank">⚙️ Admin</a>
-    <select id="deviceSelect"></select>
-    <input type="text" id="dateRangeInput" placeholder="Selecciona rango de fechas">
-    <button id="showTrackBtn">📈 Mostrar recorrido</button>
+    <!-- Submenú de Ubicación -->
+    <div class="menu-group">
+      <button class="menu-btn">Ubicación ▾</button>
+      <div class="submenu">
+        <button id="refreshBtn">📍 Refrescar ubicación</button>
+        <button id="myLocationBtn">🧑‍💻 Mi ubicación actual</button>
+        <label for="mapType">🗺️ Tipo de mapa:</label>
+        <select id="mapType">
+          <option value="normal">Normal</option>
+          <option value="terrain">Relieve</option>
+          <option value="satellite">Satélite</option>
+        </select>
+        <select id="deviceSelect"></select>
+        <input type="text" id="dateRangeInput" placeholder="Selecciona rango de fechas">
+        <button id="showTrackBtn">📈 Mostrar recorrido</button>
+      </div>
+    </div>
+    <!-- Submenú de Geocercas -->
+    <div class="menu-group">
+      <button class="menu-btn">Geocercas ▾</button>
+      <div class="submenu">
+        <button id="loadGeofences">🗾 Cargar geocercas</button>
+        <a href="/api/geofences/" target="_blank">🧭 API Geocercas</a>
+      </div>
+    </div>
+    <!-- Submenú de Alertas -->
+    <div class="menu-group">
+      <button class="menu-btn">Alertas ▾</button>
+      <div class="submenu">
+        <select id="alertDeviceSelect"></select>
+        <select id="alertGeofenceSelect"></select>
+        <input type="email" id="alertEmailInput" placeholder="Correo para alertas">
+        <button id="saveAlertConfigBtn">💾 Guardar alertas</button>
+      </div>
+    </div>
+    <!-- Submenú de Admin -->
+    <div class="menu-group">
+      <button class="menu-btn">Admin ▾</button>
+      <div class="submenu">
+        <a href="/admin/" target="_blank">⚙️ Admin</a>
+      </div>
+    </div>
   </div>
 
   <div id="map"></div>
@@ -213,6 +346,54 @@
       map.fitBounds(trackLine.getBounds());
     }
 
+    // Cargar dispositivos y geocercas para alertas
+    async function loadAlertConfigOptions() {
+      // Dispositivos
+      const devRes = await fetch('/api/devices/');
+      const devices = await devRes.json();
+      const devSel = document.getElementById('alertDeviceSelect');
+      devSel.innerHTML = '<option value="">Dispositivo</option>';
+      devices.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.identifier;
+        opt.textContent = d.name + ' (' + d.identifier + ')';
+        devSel.appendChild(opt);
+      });
+      // Geocercas
+      const geoRes = await fetch('/api/geofences/');
+      const geofences = await geoRes.json();
+      const geoSel = document.getElementById('alertGeofenceSelect');
+      geoSel.innerHTML = '<option value="">Geocerca</option>';
+      geofences.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.textContent = g.name;
+        geoSel.appendChild(opt);
+      });
+    }
+
+    // Guardar configuración de alertas
+    document.getElementById('saveAlertConfigBtn').addEventListener('click', async () => {
+      const device = document.getElementById('alertDeviceSelect').value;
+      const geofence = document.getElementById('alertGeofenceSelect').value;
+      const email = document.getElementById('alertEmailInput').value;
+      if (!device || !geofence || !email) {
+        alert('Selecciona dispositivo, geocerca y escribe un correo');
+        return;
+      }
+      const res = await fetch('/api/alert-config/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({device_identifier: device, geofence_id: geofence, email: email})
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Configuración de alertas guardada');
+      } else {
+        alert('Error: ' + (data.error || 'No se pudo guardar'));
+      }
+    });
+
     document.getElementById('refreshBtn').addEventListener('click', loadLastLocation);
     document.getElementById('loadGeofences').addEventListener('click', loadGeofences);
 
@@ -243,6 +424,7 @@
     loadGeofences();
     loadLastLocation();
     loadDevices();
+    loadAlertConfigOptions();
   </script>
 </body>
 </html>
